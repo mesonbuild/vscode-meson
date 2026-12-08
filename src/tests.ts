@@ -258,10 +258,8 @@ export async function testDebugHandler(
     relevantTests.some((test) => test.depends.some((dep) => dep == target.id)),
   );
 
-  let args = ["compile", "-C", buildDir];
-  requiredTargets.forEach(async (target) => {
-    args.push(await getTargetName(target));
-  });
+  const targetNames = await Promise.all(requiredTargets.map((target) => getTargetName(target)));
+  const args = ["compile", "-C", buildDir, ...targetNames];
 
   try {
     await exec(extensionConfiguration("mesonPath"), args);
